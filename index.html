@@ -9,7 +9,6 @@
   <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/tabler-icons.min.css" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       background: #060606;
       font-family: 'Share Tech Mono', monospace;
@@ -19,19 +18,13 @@
       justify-content: center;
       padding: 2rem 1rem;
     }
-
-    .page-wrap {
-      width: 100%;
-      max-width: 860px;
-    }
-
+    .page-wrap { width: 100%; max-width: 860px; }
     .hk {
       background: #0a0a0a;
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid #1a3a1a;
     }
-
     .terminal-bar {
       background: #111;
       border-bottom: 1px solid #1a3a1a;
@@ -40,209 +33,177 @@
       align-items: center;
       gap: 8px;
     }
-
     .t-dot { width: 12px; height: 12px; border-radius: 50%; }
     .t-title { color: #2d7a2d; font-size: 12px; margin-left: 8px; letter-spacing: 1px; }
-
     .terminal-body { padding: 1.5rem; }
 
-    .prompt-line { color: #2d7a2d; font-size: 13px; margin-bottom: 4px; letter-spacing: 0.5px; }
-    .prompt-line span { color: #00ff41; }
-
-    .scan-anim { color: #00ff41; font-size: 12px; margin-bottom: 1rem; letter-spacing: 1px; }
-
-    .hero-ascii {
-      text-align: center;
-      padding: 1.2rem 0 1rem;
-      border-bottom: 1px solid #1a3a1a;
-      margin-bottom: 1.2rem;
-      overflow-x: auto;
+    /* líneas de boot */
+    .term-line {
+      font-size: 13px; color: #00ff41;
+      letter-spacing: 0.5px; margin-bottom: 2px;
+      min-height: 1.4em; white-space: pre-wrap;
     }
+    .dim  { color: #2d7a2d; }
+    .err  { color: #ff4444; }
+    .muted{ color: #444; }
+    .ok   { color: #2d7a2d; }
 
-    .ascii-art {
-      color: #00ff41;
-      font-size: 11px;
-      line-height: 1.3;
-      letter-spacing: 1px;
-      white-space: pre;
-      display: inline-block;
+    /* barra de progreso */
+    .prog-wrap {
+      margin: 6px 0 4px;
+      display: flex; align-items: center; gap: 8px;
     }
-
-    .warn-title {
-      color: #ff4444;
-      font-size: 18px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      margin-top: 10px;
+    .prog-track {
+      flex: 1; height: 6px;
+      background: #111; border-radius: 3px; overflow: hidden;
     }
+    .prog-fill {
+      height: 100%; background: #00ff41;
+      width: 0%; transition: width 0.08s linear;
+    }
+    .prog-pct { font-size: 12px; color: #2d7a2d; min-width: 36px; }
 
-    .warn-sub { color: #888; font-size: 12px; margin-top: 4px; letter-spacing: 1px; }
+    .blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── contenido principal ── */
+    #maincontent { display: none; margin-top: 1rem; }
 
     .section-head {
-      color: #2d7a2d;
-      font-size: 12px;
-      letter-spacing: 2px;
-      margin-bottom: 10px;
-      padding-bottom: 4px;
+      color: #2d7a2d; font-size: 12px; letter-spacing: 2px;
+      margin-bottom: 10px; padding-bottom: 4px;
       border-bottom: 1px solid #1a3a1a;
     }
+    .prompt-line { color: #2d7a2d; font-size: 13px; margin-bottom: 8px; }
+    .prompt-line .cmd { color: #00ff41; }
+
+    .ascii-hero {
+      text-align: center; padding: 1rem 0 0.8rem;
+      border-bottom: 1px solid #1a3a1a; margin-bottom: 1.2rem;
+      overflow-x: auto;
+    }
+    .ascii-art {
+      color: #00ff41; font-size: 11px; line-height: 1.3;
+      letter-spacing: 1px; white-space: pre; display: inline-block;
+    }
+    .warn-title {
+      color: #ff4444; font-size: 18px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 3px; margin-top: 10px;
+    }
+    .warn-sub { color: #888; font-size: 12px; margin-top: 4px; letter-spacing: 1px; }
 
     .threats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-bottom: 1.2rem;
+      gap: 10px; margin-bottom: 1.2rem;
     }
-
     .threat-card {
-      background: #0d1a0d;
-      border: 1px solid #1a3a1a;
-      border-radius: 6px;
-      padding: 12px;
-      position: relative;
-      overflow: hidden;
+      background: #0d1a0d; border: 1px solid #1a3a1a;
+      border-radius: 6px; padding: 12px;
+      position: relative; overflow: hidden;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
-
+    .threat-card.show { opacity: 1; transform: translateY(0); }
     .threat-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 3px; height: 100%;
-      background: #ff4444;
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 3px; height: 100%; background: #ff4444;
     }
-
-    .threat-card.amber-acc::before { background: #ffaa00; }
-
+    .threat-card.amber::before { background: #ffaa00; }
     .tc-tag { font-size: 10px; color: #ff4444; letter-spacing: 1px; margin-bottom: 6px; text-transform: uppercase; }
     .tc-tag.a { color: #ffaa00; }
     .tc-title { color: #e0e0e0; font-size: 13px; font-weight: 500; margin-bottom: 5px; line-height: 1.3; }
     .tc-desc { color: #666; font-size: 12px; line-height: 1.5; }
 
     .tips-block {
-      background: #0d1a0d;
-      border: 1px solid #1a3a1a;
-      border-radius: 6px;
-      padding: 1rem;
-      margin-bottom: 1.2rem;
+      background: #0d1a0d; border: 1px solid #1a3a1a;
+      border-radius: 6px; padding: 1rem; margin-bottom: 1.2rem;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
-
+    .tips-block.show { opacity: 1; transform: translateY(0); }
     .tip-line {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      padding: 7px 0;
-      border-bottom: 1px solid #111;
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 7px 0; border-bottom: 1px solid #111;
     }
-
     .tip-line:last-child { border-bottom: none; padding-bottom: 0; }
     .tip-idx { color: #00ff41; font-size: 12px; min-width: 24px; }
     .tip-text { color: #c0c0c0; font-size: 13px; line-height: 1.55; }
     .tip-text b { color: #00ff41; font-weight: 500; }
 
     .warn-block {
-      background: #1a0d0d;
-      border: 1px solid #3a1a1a;
-      border-radius: 6px;
-      padding: 12px 14px;
-      display: flex;
-      gap: 10px;
-      margin-bottom: 1.2rem;
+      background: #1a0d0d; border: 1px solid #3a1a1a;
+      border-radius: 6px; padding: 12px 14px;
+      display: flex; gap: 10px; margin-bottom: 1.2rem;
+      opacity: 0; transition: opacity 0.35s ease;
     }
-
+    .warn-block.show { opacity: 1; }
     .wb-icon { color: #ff4444; font-size: 18px; flex-shrink: 0; margin-top: 1px; }
     .wb-text { color: #cc8888; font-size: 13px; line-height: 1.6; }
     .wb-text b { color: #ff6666; font-weight: 500; }
 
     .social-block {
-      background: #0d1a0d;
-      border: 1px solid #1a3a1a;
-      border-radius: 6px;
-      padding: 1rem;
+      background: #0d1a0d; border: 1px solid #1a3a1a;
+      border-radius: 6px; padding: 1rem;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
-
+    .social-block.show { opacity: 1; transform: translateY(0); }
     .s-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-
     .s-badge {
-      background: #1a3a1a;
-      border: 1px solid #2d5a2d;
-      border-radius: 6px;
-      width: 34px; height: 34px;
+      background: #1a3a1a; border: 1px solid #2d5a2d;
+      border-radius: 6px; width: 34px; height: 34px;
       display: flex; align-items: center; justify-content: center;
       color: #00ff41; font-size: 16px;
     }
-
     .s-title { color: #00ff41; font-size: 14px; font-weight: 500; letter-spacing: 1px; }
-    .s-sub { color: #556655; font-size: 12px; margin-bottom: 14px; line-height: 1.5; letter-spacing: 0.3px; }
-
+    .s-sub { color: #556655; font-size: 12px; margin-bottom: 14px; line-height: 1.5; }
     .s-links { display: flex; flex-direction: column; gap: 8px; }
-
     .s-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid #1a3a1a;
-      text-decoration: none;
-      background: #080f08;
-      transition: background 0.15s;
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 6px;
+      border: 1px solid #1a3a1a; text-decoration: none;
+      background: #080f08; transition: background 0.15s;
     }
-
     .s-btn:hover { background: #0f1f0f; }
-
     .s-ico {
-      width: 34px; height: 34px;
-      border-radius: 6px;
+      width: 34px; height: 34px; border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
       font-size: 17px; flex-shrink: 0;
     }
-
     .ico-ig { background: #2a1020; color: #e040ab; }
     .ico-fb { background: #0d1a2a; color: #4488dd; }
-
     .s-info .s-name { font-size: 13px; color: #c0c0c0; }
     .s-info .s-handle { font-size: 11px; color: #446644; margin-top: 2px; letter-spacing: 0.5px; }
     .s-arr { color: #2d7a2d; font-size: 13px; margin-left: auto; }
-
     .footer {
-      text-align: center;
-      margin-top: 1rem;
-      padding-top: 0.75rem;
-      border-top: 1px solid #1a3a1a;
+      text-align: center; margin-top: 1rem;
+      padding-top: 0.75rem; border-top: 1px solid #1a3a1a;
     }
-
     .footer p { color: #336633; font-size: 11px; line-height: 1.7; letter-spacing: 0.5px; }
-    .footer .muted { color: #224422; }
-
-    .blink { animation: blink 1s step-end infinite; }
-    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
     @media (max-width: 600px) {
-      .ascii-art { font-size: 7px; letter-spacing: 0.5px; }
-      .warn-title { font-size: 14px; letter-spacing: 1px; }
+      .ascii-art { font-size: 7px; letter-spacing: 0.3px; }
+      .warn-title { font-size: 13px; letter-spacing: 1px; }
       .threats-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="page-wrap">
-    <div class="hk">
-      <div class="terminal-bar">
-        <div class="t-dot" style="background:#ff5f56"></div>
-        <div class="t-dot" style="background:#ffbd2e"></div>
-        <div class="t-dot" style="background:#27c93f"></div>
-        <span class="t-title">ALERTA DE SEGURIDAD DIGITAL — QR v2.1</span>
-      </div>
+<div class="page-wrap">
+  <div class="hk">
+    <div class="terminal-bar">
+      <div class="t-dot" style="background:#ff5f56"></div>
+      <div class="t-dot" style="background:#ffbd2e"></div>
+      <div class="t-dot" style="background:#27c93f"></div>
+      <span class="t-title">ALERTA DE SEGURIDAD DIGITAL — QR v2.1</span>
+    </div>
 
-      <div class="terminal-body">
+    <div class="terminal-body">
+      <div id="bootarea"></div>
 
-        <div class="prompt-line"><span>user@secure:~$</span> ./iniciar_alerta_qr.sh</div>
-        <div class="scan-anim" style="margin-top:8px;color:#666">
-          [ <span style="color:#00ff41">████████████████████</span> ] 100% — módulo cargado
-        </div>
-
-        <div class="hero-ascii">
+      <div id="maincontent">
+        <div class="ascii-hero">
           <div class="ascii-art"> ██████╗ ██████╗      ██████╗  █████╗ ███╗   ██╗ ██████╗ ███████╗██████╗ 
 ██╔═══██╗██╔══██╗    ██╔══██╗██╔══██╗████╗  ██║██╔════╝ ██╔════╝██╔══██╗
 ██║   ██║██████╔╝    ██║  ██║███████║██╔██╗ ██║██║  ███╗█████╗  ██████╔╝
@@ -253,71 +214,50 @@
           <div class="warn-sub">// no escanees sin verificar — tu seguridad es tu responsabilidad //</div>
         </div>
 
-        <div class="prompt-line" style="margin-bottom:10px"><span>user@secure:~$</span> cat vectores_de_ataque.txt</div>
+        <div class="prompt-line"><span class="cmd">user@secure:~$</span> cat vectores_de_ataque.txt</div>
         <div class="section-head">[*] AMENAZAS DETECTADAS</div>
-
         <div class="threats-grid">
-          <div class="threat-card">
+          <div class="threat-card" id="t1">
             <div class="tc-tag">[ERR_001] CRÍTICO</div>
             <div class="tc-title">Phishing por QR (Quishing)</div>
             <div class="tc-desc">Redirige a sitios falsos que imitan bancos o instituciones para robar credenciales.</div>
           </div>
-          <div class="threat-card">
+          <div class="threat-card" id="t2">
             <div class="tc-tag">[ERR_002] CRÍTICO</div>
             <div class="tc-title">Descarga de malware</div>
             <div class="tc-desc">Al escanear se ejecuta automáticamente software malicioso en tu dispositivo.</div>
           </div>
-          <div class="threat-card amber-acc">
+          <div class="threat-card amber" id="t3">
             <div class="tc-tag a">[WRN_003] ALTO</div>
             <div class="tc-title">Fraude en pagos</div>
             <div class="tc-desc">QR de pago legítimos reemplazados por los del atacante para robar transferencias.</div>
           </div>
-          <div class="threat-card amber-acc">
+          <div class="threat-card amber" id="t4">
             <div class="tc-tag a">[WRN_004] ALTO</div>
             <div class="tc-title">Robo de permisos</div>
             <div class="tc-desc">Activan cámara, micrófono o geolocalización sin consentimiento del usuario.</div>
           </div>
         </div>
 
-        <div class="warn-block">
+        <div class="warn-block" id="warnblock">
           <i class="ti ti-alert-triangle wb-icon" aria-hidden="true"></i>
           <div class="wb-text"><b>ALERTA FÍSICA:</b> Los delincuentes pegan stickers encima de QR legítimos en restaurantes, carteles, parkímetros y oficinas. Inspeccioná siempre el código antes de escanear.</div>
         </div>
 
-        <div class="prompt-line" style="margin-bottom:10px"><span>user@secure:~$</span> cat protocolo_defensa.sh</div>
+        <div class="prompt-line"><span class="cmd">user@secure:~$</span> cat protocolo_defensa.sh</div>
         <div class="section-head">[*] PROTOCOLO DE PROTECCIÓN — 6 PASOS</div>
-
-        <div class="tips-block">
-          <div class="tip-line">
-            <span class="tip-idx">[01]</span>
-            <span class="tip-text"><b>Verificá la URL</b> antes de abrirla. Si el dominio es desconocido o sospechoso, abortá.</span>
-          </div>
-          <div class="tip-line">
-            <span class="tip-idx">[02]</span>
-            <span class="tip-text"><b>Inspeccioná el QR físico.</b> Un sticker pegado encima es señal clara de manipulación.</span>
-          </div>
-          <div class="tip-line">
-            <span class="tip-idx">[03]</span>
-            <span class="tip-text"><b>Nunca ingreses datos sensibles</b> en páginas a las que llegaste por un QR desconocido.</span>
-          </div>
-          <div class="tip-line">
-            <span class="tip-idx">[04]</span>
-            <span class="tip-text"><b>Usá un lector con vista previa</b> que muestre el enlace completo antes de ejecutarlo.</span>
-          </div>
-          <div class="tip-line">
-            <span class="tip-idx">[05]</span>
-            <span class="tip-text"><b>Mantené tu sistema actualizado.</b> Los parches de seguridad cierran vulnerabilidades explotables.</span>
-          </div>
-          <div class="tip-line">
-            <span class="tip-idx">[06]</span>
-            <span class="tip-text"><b>Si fuiste comprometido:</b> cambiá contraseñas, avisá a tu banco y denunciá de inmediato.</span>
-          </div>
+        <div class="tips-block" id="tipsblock">
+          <div class="tip-line"><span class="tip-idx">[01]</span><span class="tip-text"><b>Verificá la URL</b> antes de abrirla. Si el dominio es desconocido o sospechoso, abortá.</span></div>
+          <div class="tip-line"><span class="tip-idx">[02]</span><span class="tip-text"><b>Inspeccioná el QR físico.</b> Un sticker pegado encima es señal clara de manipulación.</span></div>
+          <div class="tip-line"><span class="tip-idx">[03]</span><span class="tip-text"><b>Nunca ingreses datos sensibles</b> en páginas a las que llegaste por un QR desconocido.</span></div>
+          <div class="tip-line"><span class="tip-idx">[04]</span><span class="tip-text"><b>Usá un lector con vista previa</b> que muestre el enlace completo antes de ejecutarlo.</span></div>
+          <div class="tip-line"><span class="tip-idx">[05]</span><span class="tip-text"><b>Mantené tu sistema actualizado.</b> Los parches de seguridad cierran vulnerabilidades explotables.</span></div>
+          <div class="tip-line"><span class="tip-idx">[06]</span><span class="tip-text"><b>Si fuiste comprometido:</b> cambiá contraseñas, avisá a tu banco y denunciá de inmediato.</span></div>
         </div>
 
-        <div class="prompt-line" style="margin-bottom:10px"><span>user@secure:~$</span> ./contacto_oficial.sh <span style="color:#888">--redes-sociales</span></div>
+        <div class="prompt-line"><span class="cmd">user@secure:~$</span> ./contacto_oficial.sh <span style="color:#888">--redes-sociales</span></div>
         <div class="section-head">[*] CANAL OFICIAL — DEPARTAMENTO CONTRA EL CIBERCRIMEN</div>
-
-        <div class="social-block">
+        <div class="social-block" id="socialblock">
           <div class="s-header">
             <div class="s-badge"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
             <div class="s-title">POLICÍA NACIONAL DEL PARAGUAY</div>
@@ -342,19 +282,135 @@
             </a>
           </div>
           <div class="footer">
-            <p>
-              [ CONEXIÓN SEGURA ESTABLECIDA ]<br>
-              Departamento contra el Cibercrimen · Policía Nacional del Paraguay<br>
-              <span class="muted">// ante cualquier incidente cibernético, reportá a través de los canales oficiales //</span>
-            </p>
+            <p>[ CONEXIÓN SEGURA ESTABLECIDA ]<br>
+            Departamento contra el Cibercrimen · Policía Nacional del Paraguay<br>
+            <span style="color:#224422">// ante cualquier incidente cibernético, reportá a través de los canales oficiales //</span></p>
             <div class="prompt-line" style="margin-top:10px;text-align:left">
-              <span>user@secure:~$</span> <span class="blink">█</span>
+              <span class="cmd">user@secure:~$</span> <span class="blink">█</span>
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
+</div>
+
+<script>
+  const boot = document.getElementById('bootarea');
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function addLine(html, color) {
+    const d = document.createElement('div');
+    d.className = 'term-line';
+    if (color) d.style.color = color;
+    d.innerHTML = html;
+    boot.appendChild(d);
+    return d;
+  }
+
+  function typeLine(el, text, speed) {
+    return new Promise(resolve => {
+      let i = 0;
+      const cur = document.createElement('span');
+      cur.className = 'blink'; cur.textContent = '█';
+      el.appendChild(cur);
+      function tick() {
+        if (i < text.length) {
+          cur.before(document.createTextNode(text[i++]));
+          setTimeout(tick, speed + Math.random() * speed * 0.3);
+        } else { cur.remove(); resolve(); }
+      }
+      tick();
+    });
+  }
+
+  function makeProgress() {
+    const wrap = document.createElement('div');
+    wrap.className = 'prog-wrap';
+    const track = document.createElement('div'); track.className = 'prog-track';
+    const fill  = document.createElement('div'); fill.className  = 'prog-fill';
+    const pct   = document.createElement('div'); pct.className   = 'prog-pct'; pct.textContent = '0%';
+    track.appendChild(fill);
+    wrap.appendChild(track);
+    wrap.appendChild(pct);
+    boot.appendChild(wrap);
+    return { fill, pct, wrap };
+  }
+
+  function animateProgress(duration) {
+    return new Promise(resolve => {
+      const { fill, pct } = makeProgress();
+      let p = 0;
+      const steps = 25;
+      const interval = duration / steps;
+      function step() {
+        p = Math.min(100, p + (100 / steps) + (Math.random() * 4 - 2));
+        if (p >= 100) p = 100;
+        fill.style.width = p + '%';
+        pct.textContent = Math.round(p) + '%';
+        if (p < 100) setTimeout(step, interval);
+        else { pct.style.color = '#00ff41'; resolve(); }
+      }
+      setTimeout(step, 80);
+    });
+  }
+
+  function showEl(id, delay) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('show');
+        resolve();
+      }, delay);
+    });
+  }
+
+  async function boot_sequence() {
+    // línea 1 — comando
+    const l1 = addLine('<span class="dim">user@secure:~$</span>');
+    await typeLine(l1, ' ./iniciar_alerta_qr.sh', 28);
+    await sleep(60);
+
+    // línea 2 — cargando
+    addLine('iniciando módulo de seguridad QR...', '#444');
+    await sleep(120);
+
+    // barra de progreso
+    await animateProgress(600);
+    await sleep(80);
+
+    // línea OK
+    addLine('[ <span style="color:#00ff41">OK</span> ] módulo cargado — estado: <span class="err">ALERTA ACTIVA</span>', '#2d7a2d');
+    await sleep(150);
+
+    // línea 2 — comando cargar
+    const l2 = addLine('<span class="dim">user@secure:~$</span>');
+    await typeLine(l2, ' ./cargar_contenido.sh --full', 22);
+    await sleep(60);
+
+    addLine('[ <span style="color:#00ff41">████████████████████</span> ] cargando base de datos...', '#444');
+    await sleep(200);
+    addLine('[ <span style="color:#00ff41">OK</span> ] 4 amenazas detectadas — mostrando alerta', '#2d7a2d');
+    await sleep(180);
+
+    // revelar contenido principal
+    document.getElementById('maincontent').style.display = 'block';
+    await sleep(80);
+
+    // revelar tarjetas de amenaza en cascada
+    for (const id of ['t1','t2','t3','t4']) {
+      await showEl(id, 0);
+      await sleep(80);
+    }
+    await showEl('warnblock', 0);
+    await sleep(120);
+    await showEl('tipsblock', 0);
+    await sleep(150);
+    await showEl('socialblock', 0);
+  }
+
+  window.addEventListener('load', () => setTimeout(boot_sequence, 200));
+</script>
 </body>
 </html>
